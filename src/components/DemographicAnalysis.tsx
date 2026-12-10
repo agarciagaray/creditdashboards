@@ -3,7 +3,7 @@ import { PortfolioItem } from '../types';
 import ChartCard from './ui/ChartCard';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
-  ResponsiveContainer, PieChart, Pie, Cell, Line, LineChart
+  ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
 import { 
   formatCurrency,
@@ -46,7 +46,7 @@ const DemographicAnalysis: React.FC<DemographicAnalysisProps> = ({ data }) => {
                 labelFormatter={(label) => `${label}`}
               />
               <Bar dataKey="value" fill="#0073e6">
-                {ageDistribution.map((entry, index) => (
+                {ageDistribution.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={AGE_COLORS[index % AGE_COLORS.length]} />
                 ))}
               </Bar>
@@ -62,7 +62,7 @@ const DemographicAnalysis: React.FC<DemographicAnalysisProps> = ({ data }) => {
               <YAxis />
               <Tooltip />
               <Bar dataKey="Días promedio" fill="#fb923c">
-                {delinquencyByAge.map((entry, index) => (
+                {delinquencyByAge.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={AGE_COLORS[index % AGE_COLORS.length]} />
                 ))}
               </Bar>
@@ -86,7 +86,7 @@ const DemographicAnalysis: React.FC<DemographicAnalysisProps> = ({ data }) => {
                 fill="#8884d8"
                 dataKey="value"
               >
-                {genderDistribution.map((entry, index) => (
+                {genderDistribution.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={GENDER_COLORS[index % GENDER_COLORS.length]} />
                 ))}
               </Pie>
@@ -104,7 +104,7 @@ const DemographicAnalysis: React.FC<DemographicAnalysisProps> = ({ data }) => {
               <YAxis />
               <Tooltip />
               <Bar dataKey="Días promedio" fill="#fb923c">
-                {delinquencyByGender.map((entry, index) => (
+                {delinquencyByGender.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={GENDER_COLORS[index % GENDER_COLORS.length]} />
                 ))}
               </Bar>
@@ -126,7 +126,7 @@ const DemographicAnalysis: React.FC<DemographicAnalysisProps> = ({ data }) => {
                 labelFormatter={(label) => `${label}`}
               />
               <Bar dataKey="value" fill="#0073e6">
-                {amountDistribution.map((entry, index) => (
+                {amountDistribution.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={AMOUNT_COLORS[index % AMOUNT_COLORS.length]} />
                 ))}
               </Bar>
@@ -142,7 +142,7 @@ const DemographicAnalysis: React.FC<DemographicAnalysisProps> = ({ data }) => {
               <YAxis />
               <Tooltip />
               <Bar dataKey="Días promedio" fill="#fb923c">
-                {delinquencyByAmount.map((entry, index) => (
+                {delinquencyByAmount.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={AMOUNT_COLORS[index % AMOUNT_COLORS.length]} />
                 ))}
               </Bar>

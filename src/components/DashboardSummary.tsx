@@ -4,7 +4,7 @@ import KpiCard from './ui/KpiCard';
 import ChartCard from './ui/ChartCard';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
-  ResponsiveContainer, PieChart, Pie, Cell, Line, LineChart
+  ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
 import { DollarSign, Users, AlertCircle, TrendingUp, Percent } from 'lucide-react';
 import { 
@@ -154,7 +154,7 @@ const DashboardSummary: React.FC<DashboardSummaryProps> = ({ data, metrics }) =>
                 fill="#8884d8"
                 dataKey="value"
               >
-                {delinquencyDistribution.map((entry, index) => (
+                {delinquencyDistribution.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={DELINQUENCY_COLORS[index % DELINQUENCY_COLORS.length]} />
                 ))}
               </Pie>
@@ -175,7 +175,7 @@ const DashboardSummary: React.FC<DashboardSummaryProps> = ({ data, metrics }) =>
                 labelFormatter={(label) => `${label}`}
               />
               <Bar dataKey="value" fill="#fb923c">
-                {delinquencyDistribution.map((entry, index) => (
+                {delinquencyDistribution.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={DELINQUENCY_COLORS[index % DELINQUENCY_COLORS.length]} />
                 ))}
               </Bar>

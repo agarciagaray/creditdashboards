@@ -29,23 +29,6 @@ const UploadPage: React.FC<UploadPageProps> = ({ onFileUpload }) => {
     }
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
-    }
-  }, []);
-
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    if (e.target.files && e.target.files[0]) {
-      handleFile(e.target.files[0]);
-    }
-  }, []);
-
   const handleFile = useCallback(
     (file: File) => {
       setError(null);
@@ -74,7 +57,7 @@ const UploadPage: React.FC<UploadPageProps> = ({ onFileUpload }) => {
 
       try {
         onFileUpload(file);
-      } catch (err) {
+      } catch {
         setError(
           "Error al procesar el archivo. Por favor, intenta nuevamente."
         );
@@ -82,6 +65,29 @@ const UploadPage: React.FC<UploadPageProps> = ({ onFileUpload }) => {
       }
     },
     [onFileUpload]
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
+
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    },
+    [handleFile]
+  );
+
+  const handleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      e.preventDefault();
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+      }
+    },
+    [handleFile]
   );
 
   const handleDownloadTemplate = useCallback(() => {
@@ -270,7 +276,7 @@ const UploadPage: React.FC<UploadPageProps> = ({ onFileUpload }) => {
           <div className="mt-4 flex justify-center space-x-4">
             <button
               onClick={() =>
-                document.querySelector('input[type="file"]')?.click()
+                document.querySelector<HTMLInputElement>('input[type="file"]')?.click()
               }
               disabled={isLoading}
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"

@@ -74,7 +74,7 @@ const GeographicAnalysis: React.FC<GeographicAnalysisProps> = ({ data }) => {
                 dataKey="value"
                 fill="#0073e6"
               >
-                {cityDistribution.map((entry, index) => (
+                {cityDistribution.map((_entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={cityColors[index % cityColors.length]}
@@ -108,9 +108,13 @@ const GeographicAnalysis: React.FC<GeographicAnalysisProps> = ({ data }) => {
                 dataKey="Código"
               />
               <Tooltip
-                formatter={(value: number, name: string, props: any) => [
+                formatter={(
+                  value: number,
+                  name: string,
+                  props: { payload?: { "Número de Créditos"?: number } }
+                ) => [
                   formatCurrency(value),
-                  `${name} (${props.payload["Número de Créditos"]} créditos)`,
+                  `${name} (${props.payload?.["Número de Créditos"] ?? 0} créditos)`,
                 ]}
                 labelFormatter={(label) => `Empresa: ${label}`}
               />
@@ -118,7 +122,7 @@ const GeographicAnalysis: React.FC<GeographicAnalysisProps> = ({ data }) => {
                 dataKey="Saldo Capital"
                 fill="#0073e6"
               >
-                {employerDistribution.map((entry, index) => (
+                {employerDistribution.map((_entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={employerColors[index % employerColors.length]}
@@ -152,7 +156,7 @@ const GeographicAnalysis: React.FC<GeographicAnalysisProps> = ({ data }) => {
                 fill="#8884d8"
                 dataKey="value"
               >
-                {cityDistribution.map((entry, index) => (
+                {cityDistribution.map((_entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={cityColors[index % cityColors.length]}
@@ -187,7 +191,7 @@ const GeographicAnalysis: React.FC<GeographicAnalysisProps> = ({ data }) => {
                 fill="#8884d8"
                 dataKey="Saldo Capital"
               >
-                {employerDistribution.map((entry, index) => (
+                {employerDistribution.map((_entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={employerColors[index % employerColors.length]}

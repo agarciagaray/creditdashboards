@@ -3,8 +3,7 @@ import { PortfolioItem } from '../types';
 import ChartCard from './ui/ChartCard';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
-  ResponsiveContainer, PieChart, Pie, Cell, Line, LineChart,
-  Area, AreaChart, ComposedChart
+  ResponsiveContainer, PieChart, Pie, Cell, Line, ComposedChart
 } from 'recharts';
 import { 
   formatCurrency,
@@ -31,12 +30,6 @@ const DelinquencyAnalysis: React.FC<DelinquencyAnalysisProps> = ({ data }) => {
   const delinquencyDistribution = getDelinquencyDistribution(data);
   const delinquencyByAmount = getDelinquencyByAmount(data);
   const riskDistribution = getRiskDistribution(data);
-  
-  // Calculate additional metrics for delinquency
-  const totalDelinquent = data.filter(item => item.diasmora > 0);
-  const totalPortfolio = data.reduce((sum, item) => sum + item.saldocapital, 0);
-  const delinquentPortfolio = totalDelinquent.reduce((sum, item) => sum + item.saldocapital, 0);
-  const delinquencyRate = (delinquentPortfolio / totalPortfolio) * 100;
   
   // Prepare data for risk vs. delinquency table
   const riskVsDelinquency = [
@@ -81,7 +74,7 @@ const DelinquencyAnalysis: React.FC<DelinquencyAnalysisProps> = ({ data }) => {
                 labelFormatter={(label) => `${label}`}
               />
               <Bar dataKey="value" fill="#fb923c">
-                {delinquencyDistribution.map((entry, index) => (
+                {delinquencyDistribution.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={DELINQUENCY_COLORS[index % DELINQUENCY_COLORS.length]} />
                 ))}
               </Bar>

@@ -44,9 +44,9 @@
 
 4. **Inicia la aplicación:**
    ```bash
-   npm start
+   npm run dev
    # o
-   yarn start
+   yarn dev
    ```
 
 La aplicación estará disponible en [http://localhost:5173](http://localhost:5173)

@@ -8,19 +8,24 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import * as XLSX from "xlsx";
-import DashboardSummary from "./components/DashboardSummary";
-import DelinquencyAnalysis from "./components/DelinquencyAnalysis";
-import DemographicAnalysis from "./components/DemographicAnalysis";
 import FilterPanel from "./components/FilterPanel";
-import GeographicAnalysis from "./components/GeographicAnalysis";
-import ProcessingPage from "./components/ProcessingPage";
 import Breadcrumb from "./components/ui/Breadcrumb";
-import DataTable from "./components/ui/DataTable";
 import ScrollToTop from "./components/ui/ScrollToTop";
 import TabView from "./components/ui/TabView";
 import UploadPage from "./components/UploadPage";
+
+const DashboardSummary = lazy(() => import("./components/DashboardSummary"));
+const DelinquencyAnalysis = lazy(
+  () => import("./components/DelinquencyAnalysis")
+);
+const DemographicAnalysis = lazy(
+  () => import("./components/DemographicAnalysis")
+);
+const GeographicAnalysis = lazy(() => import("./components/GeographicAnalysis"));
+const ProcessingPage = lazy(() => import("./components/ProcessingPage"));
+const DataTable = lazy(() => import("./components/ui/DataTable"));
 import { FilterOptions, PortfolioItem, SelectedFilters } from "./types";
 import { calculateKpiMetrics } from "./utils/calculations";
 import { applyFilters, generateFilterOptions } from "./utils/filters";
@@ -116,14 +121,15 @@ function App() {
     }
   }, [selectedFilters, filteredData]);
 
+  const sanitizeCellValue = (value: string): string =>
+    /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+
   // Handler for file upload
   const handleFileUpload = async (file: File) => {
     setAppState("processing");
 
     try {
-      console.log("Iniciando procesamiento del archivo:", file.name);
       const data = await readExcelFile(file);
-      console.log("Datos procesados:", data.length, "registros");
 
       if (data.length === 0) {
         throw new Error("El archivo no contiene datos válidos");
@@ -131,13 +137,9 @@ function App() {
 
       setFilteredData(data);
       setDisplayData(data);
-
-      // Simulate processing time
-      await new Promise((resolve) => setTimeout(resolve, 4500));
-
       setAppState("dashboard");
     } catch (error) {
-      console.error("Error detallado:", error);
+      console.error("Error al procesar el archivo:", error);
       alert(
         `Error al procesar el archivo: ${
           error instanceof Error ? error.message : "Error desconocido"
@@ -148,117 +150,56 @@ function App() {
   };
 
   // Function to read Excel file
-  const readExcelFile = (file: File): Promise<PortfolioItem[]> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
+  const readExcelFile = async (file: File): Promise<PortfolioItem[]> => {
+    try {
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: "array" });
 
-      reader.onload = (e) => {
-        try {
-          console.log("Archivo leído, procesando...");
-          const data = e.target?.result;
-          if (!data) {
-            throw new Error("No se pudo leer el archivo");
-          }
+      if (workbook.SheetNames.length === 0) {
+        throw new Error("El archivo no contiene hojas");
+      }
 
-          const workbook = XLSX.read(data, { type: "binary" });
-          console.log("Hojas disponibles:", workbook.SheetNames);
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet);
 
-          if (workbook.SheetNames.length === 0) {
-            throw new Error("El archivo no contiene hojas");
-          }
+      if (jsonData.length === 0) {
+        throw new Error("La hoja no contiene datos");
+      }
 
-          const sheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[sheetName];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet);
+      // Transform the data to match PortfolioItem type
+      const transformedData = jsonData.map((item) => ({
+        // Client properties
+        cedmil: String(item.cedmil || ""),
+        nomcli: String(item.nomcli || ""),
+        fechanacimiento: String(item.fechanacimiento || ""),
+        sexo: String(item.sexo || ""),
+        edad: Number(item.edad || 0),
+        ciucli: String(item.ciucli || ""),
+        codemp: String(item.nomemp || ""),
 
-          console.log(
-            "Datos convertidos a JSON:",
-            jsonData.length,
-            "registros"
-          );
-          console.log("Primera fila de ejemplo:", jsonData[0]);
-          if (jsonData.length > 0) {
-            console.log(
-              "Nombres de columnas disponibles:",
-              Object.keys(jsonData[0] as object)
-            );
-          }
+        // Credit properties
+        numlib: String(item.numlib || ""),
+        valcuo: Number(item.valcuo || 0),
+        valtot: Number(item.valtot || 0),
+        fecini: String(item.fecini || ""),
+        fecfin: String(item.fecfin || ""),
+        saldocapital: Number(item.salcapital || 0),
+        ncuotas: Number(item.ncuotas || 0),
+        npagos: Number(item.npagos || 0),
+        diasmora: Number(item.ndias || 0),
+        calidad: String(item.calidad || ""),
+        calif: String(item.calif || "A")
+          .trim()
+          .toUpperCase(),
+        vencido: Number(item.vencido || 0),
+      }));
 
-          if (jsonData.length === 0) {
-            throw new Error("La hoja no contiene datos");
-          }
-
-          // Transform the data to match PortfolioItem type
-          const transformedData = jsonData.map((item: any) => {
-            console.log("Procesando fila:", item);
-            return {
-              // Client properties
-              cedmil: String(item.cedmil || ""),
-              nomcli: String(item.nomcli || ""),
-              fechanacimiento: String(item.fechanacimiento || ""),
-              sexo: String(item.sexo || ""),
-              edad: Number(item.edad || 0),
-              ciucli: String(item.ciucli || ""),
-              codemp: String(item.nomemp || ""),
-
-              // Credit properties
-              numlib: String(item.numlib || ""),
-              valcuo: Number(item.valcuo || 0),
-              valtot: Number(item.valtot || 0),
-              fecini: String(item.fecini || ""),
-              fecfin: String(item.fecfin || ""),
-              saldocapital: Number(item.salcapital || 0),
-              ncuotas: Number(item.ncuotas || 0),
-              npagos: Number(item.npagos || 0),
-              diasmora: Number(item.ndias || 0),
-              calidad: String(item.calidad || ""),
-              calif: String(item.calif || "A")
-                .trim()
-                .toUpperCase(),
-              vencido: Number(item.vencido || 0),
-            };
-          });
-
-          console.log(
-            "Datos transformados:",
-            transformedData.length,
-            "registros"
-          );
-          console.log("Primera fila transformada:", transformedData[0]);
-          console.log(
-            "Suma de valtot:",
-            transformedData.reduce((sum, item) => sum + item.valtot, 0)
-          );
-          console.log(
-            "Suma de saldocapital:",
-            transformedData.reduce((sum, item) => sum + item.saldocapital, 0)
-          );
-          console.log(
-            "Suma de vencido:",
-            transformedData.reduce((sum, item) => sum + item.vencido, 0)
-          );
-
-          // Log para verificar valores de riesgo transformados
-          console.log(
-            "Distribución de riesgo transformada (primeros 10):",
-            transformedData.slice(0, 10).map((item) => item.calif)
-          );
-
-          resolve(transformedData);
-        } catch (error) {
-          console.error("Error en el procesamiento:", error);
-          reject(error);
-        }
-      };
-
-      reader.onerror = (error) => {
-        console.error("Error al leer el archivo:", error);
-        reject(new Error("Error al leer el archivo"));
-      };
-
-      console.log("Iniciando lectura del archivo...");
-      reader.readAsBinaryString(file);
-    });
+      return transformedData;
+    } catch (error) {
+      console.error("Error en el procesamiento:", error);
+      throw error;
+    }
   };
 
   // Handler for filter changes
@@ -288,24 +229,24 @@ function App() {
   // Función para exportar datos
   const handleExportData = useCallback(() => {
     const dataToExport = displayData.map((item) => ({
-      Cédula: item.cedmil,
-      Nombre: item.nomcli,
-      "Fecha Nacimiento": item.fechanacimiento,
-      Género: item.sexo,
+      Cédula: sanitizeCellValue(item.cedmil),
+      Nombre: sanitizeCellValue(item.nomcli),
+      "Fecha Nacimiento": sanitizeCellValue(item.fechanacimiento),
+      Género: sanitizeCellValue(item.sexo),
       Edad: item.edad,
-      Ciudad: item.ciucli,
-      Empresa: item.codemp,
-      "Número Crédito": item.numlib,
+      Ciudad: sanitizeCellValue(item.ciucli),
+      Empresa: sanitizeCellValue(item.codemp),
+      "Número Crédito": sanitizeCellValue(item.numlib),
       "Valor Cuota": item.valcuo,
       "Valor Total": item.valtot,
-      "Fecha Inicio": item.fecini,
-      "Fecha Fin": item.fecfin,
+      "Fecha Inicio": sanitizeCellValue(item.fecini),
+      "Fecha Fin": sanitizeCellValue(item.fecfin),
       "Saldo Capital": item.saldocapital,
       "Número Cuotas": item.ncuotas,
       "Pagos Realizados": item.npagos,
       "Días Mora": item.diasmora,
-      Calidad: item.calidad,
-      Calificación: item.calif,
+      Calidad: sanitizeCellValue(item.calidad),
+      Calificación: sanitizeCellValue(item.calif),
       Vencido: item.vencido,
     }));
 
@@ -366,12 +307,22 @@ function App() {
     },
   ];
 
+  const loadingFallback = (
+    <div className="flex items-center justify-center py-12 text-sm text-gray-500">
+      Cargando vista...
+    </div>
+  );
+
   if (appState === "upload") {
     return <UploadPage onFileUpload={handleFileUpload} />;
   }
 
   if (appState === "processing") {
-    return <ProcessingPage />;
+    return (
+      <Suspense fallback={loadingFallback}>
+        <ProcessingPage />
+      </Suspense>
+    );
   }
 
   return (
@@ -444,11 +395,13 @@ function App() {
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-4 mb-6">
-          <TabView
-            tabs={tabs}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-          />
+          <Suspense fallback={loadingFallback}>
+            <TabView
+              tabs={tabs}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+            />
+          </Suspense>
         </div>
       </main>
 
